@@ -1,3 +1,5 @@
+// @effect-diagnostics-next-line nodeBuiltinImport:off -- Vite config runs before any Effect runtime.
+import * as NodeChildProcess from "node:child_process";
 import * as NodeZlib from "node:zlib";
 
 import react from "@vitejs/plugin-react";
@@ -49,6 +51,19 @@ const configuredRelayTracingToken = repoEnv.VITE_RELAY_OTLP_TRACES_TOKEN?.trim()
 const configuredHostedAppChannel = process.env.VITE_HOSTED_APP_CHANNEL?.trim() || "";
 const configuredReleaseChannel =
   process.env.T3CODE_BUILT_DEV === "1" ? "dev" : process.env.VITE_RELEASE_CHANNEL?.trim() || "";
+// Fork: build-time git facts for the sidebar upstream-update button.
+const forkGit = (...args: string[]) => {
+  try {
+    return NodeChildProcess.execFileSync("git", args, {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "";
+  }
+};
+const forkUpstreamBaseSha = forkGit("merge-base", "HEAD", "upstream/main");
+const forkRepoRoot = forkGit("rev-parse", "--show-toplevel");
 const configuredDesktopUpdateRepository =
   process.env.T3CODE_DESKTOP_UPDATE_REPOSITORY?.trim() ||
   process.env.GITHUB_REPOSITORY?.trim() ||
@@ -498,6 +513,8 @@ export default defineConfig(({ command, mode }) => {
       ),
       "import.meta.env.VITE_RELEASE_CHANNEL": JSON.stringify(configuredReleaseChannel),
       "import.meta.env.APP_VERSION": JSON.stringify(configuredAppVersion),
+      "import.meta.env.FORK_UPSTREAM_BASE_SHA": JSON.stringify(forkUpstreamBaseSha),
+      "import.meta.env.FORK_REPO_ROOT": JSON.stringify(forkRepoRoot),
     },
     resolve: {
       tsconfigPaths: true,
