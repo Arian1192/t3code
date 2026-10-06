@@ -16,6 +16,15 @@ To replace the desktop interface with your own build or try live edits, see [Cus
 
 Git-backed projects show branch and worktree controls below the composer before the first message. Turn on **Settings → Appearance → Composer context** (web and desktop) to keep those controls visible after the thread starts.
 
+## Composer background
+
+On web and desktop, enter an `http` or `https` image URL under **Settings → Appearance → Composer
+background** to show it behind the composer. Animated GIF URLs play as-is. The image sits behind the
+composer's glass layer, so **Glass opacity** controls how much of it shows through. Clear the field
+to turn it off. Other URL types are ignored. The URL is saved on each device or browser, and the
+image is hidden while reduced motion is enabled in your operating system or the window is in the
+background.
+
 ## Math
 
 Turn on **Settings → Appearance → Render math** (per device) to render LaTeX in agent replies and Markdown previews on web, desktop, and mobile.

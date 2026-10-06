@@ -403,3 +403,13 @@ it.each(["chatgpt", "openai"])(
     expect(settings.speechCorrectionWord).toBe("correct");
   },
 );
+describe("ClientSettings composer background URL", () => {
+  it("is off by default", () => {
+    expect(decodeClientSettings({}).composerBackgroundUrl).toBe("");
+  });
+
+  it("accepts a value", () => {
+    const url = "https://example.com/rain.gif";
+    expect(decodeClientSettings({ composerBackgroundUrl: url }).composerBackgroundUrl).toBe(url);
+  });
+});

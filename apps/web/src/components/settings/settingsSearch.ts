@@ -385,6 +385,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("transparent transparency solid menus dialogs composer")],
   },
   {
+    id: "setting-composer-background",
+    title: "Composer background",
+    to: "/settings/appearance",
+    searchTerms: ["image gif url wallpaper animated input chat"],
+  },
+  {
     id: "diff-color-scheme",
     title: msg("Diff colors"),
     to: "/settings/diffs",
