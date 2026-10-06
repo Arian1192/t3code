@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { msg, useGT, useMessages, type Msg } from "gt-react";
+import { APP_ICON_VARIANTS, type AppIconSetting } from "@t3tools/contracts";
 import {
   DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE,
   DEFAULT_UNIFIED_SETTINGS,
@@ -24,6 +25,8 @@ import {
   type SidebarStageBackdropVariant,
   useEnvironmentStageLabel,
 } from "../SidebarStageBackdrop";
+import { isElectron } from "../../env";
+import { isMacPlatform } from "../../lib/utils";
 import { useCustomThemes } from "../../hooks/useCustomThemes";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useTheme } from "../../hooks/useTheme";
@@ -80,6 +83,20 @@ function environmentIdentificationOptions(
     ["dev-artwork", msg("Dev artwork")],
   ];
 }
+
+const APP_ICON_LABELS: Record<AppIconSetting, string> = {
+  calendar: "Follow calendar",
+  halloween: "Halloween",
+  christmas: "Christmas",
+  "pixel-stars": "Pixel stars",
+  carnival: "Carnival",
+  "pixel-night-sky": "Pixel night sky",
+  autumn: "Autumn",
+  sakura: "Sakura",
+  "tropical-beach": "Tropical beach",
+  "tropical-flowers": "Tropical flowers",
+  winter: "Winter",
+};
 
 const CHAT_WIDTH_LABELS: Record<ChatWidth, string | Msg> = {
   comfortable: msg("Comfortable"),
@@ -458,6 +475,41 @@ export function AppearanceSettingsPanel() {
             </div>
           }
         />
+
+        {isElectron && isMacPlatform(navigator.platform) ? (
+          <SettingsRow
+            {...searchableSetting("setting-app-icon")}
+            description="Dock icon while T3 Code is running. Follow calendar switches it by season and holidays."
+            resetAction={
+              settings.appIcon !== DEFAULT_UNIFIED_SETTINGS.appIcon ? (
+                <SettingResetButton
+                  label="app icon"
+                  onClick={() => updateSettings({ appIcon: DEFAULT_UNIFIED_SETTINGS.appIcon })}
+                />
+              ) : null
+            }
+            control={
+              <Select
+                value={settings.appIcon}
+                onValueChange={(value) => {
+                  if (value !== null) updateSettings({ appIcon: value as AppIconSetting });
+                }}
+              >
+                <SelectTrigger size="sm" className="w-full sm:w-44" aria-label="App icon">
+                  <SelectValue>{APP_ICON_LABELS[settings.appIcon]}</SelectValue>
+                </SelectTrigger>
+                <SelectPopup align="end" alignItemWithTrigger={false}>
+                  {(["calendar", ...APP_ICON_VARIANTS] as const).map((id) => (
+                    <SelectItem hideIndicator key={id} value={id}>
+                      {APP_ICON_LABELS[id]}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
+            }
+          />
+        ) : null}
+
         <SettingsRow
           {...searchableSetting("chat-width")}
           description={gt`Set how wide messages and the composer can grow on large screens.`}

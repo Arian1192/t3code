@@ -17,6 +17,7 @@ import * as ElectronSafeStorage from "../electron/ElectronSafeStorage.ts";
 import { installDesktopIpcHandlers } from "../ipc/DesktopIpcHandlers.ts";
 import * as DesktopAppActivation from "./DesktopAppActivation.ts";
 import * as DesktopAppIdentity from "./DesktopAppIdentity.ts";
+import * as ForkAppIcon from "./ForkAppIcon.ts";
 import * as DesktopClerk from "./DesktopClerk.ts";
 import * as DesktopCustomFrontend from "./DesktopCustomFrontend.ts";
 import * as DesktopCliShim from "./DesktopCliShim.ts";
@@ -363,6 +364,7 @@ const bootstrap = Effect.fn("desktop.bootstrap")(function* (backendStarted: bool
 
 const startup = Effect.gen(function* () {
   const appIdentity = yield* DesktopAppIdentity.DesktopAppIdentity;
+  const forkAppIcon = yield* ForkAppIcon.ForkAppIcon;
   const applicationMenu = yield* DesktopApplicationMenu.DesktopApplicationMenu;
   const electronApp = yield* ElectronApp.ElectronApp;
   const lifecycle = yield* DesktopLifecycle.DesktopLifecycle;
@@ -440,6 +442,8 @@ const startup = Effect.gen(function* () {
     });
   }
   yield* appIdentity.configure;
+  // After identity so the fork Dock icon replaces the dev blueprint icon.
+  yield* forkAppIcon.configure;
   // Sets canInstallUpdates, which the backend bootstrap payload reads.
   yield* updates.configure;
   yield* DesktopRemoteUpdates.listen;

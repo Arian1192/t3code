@@ -1,4 +1,5 @@
 import { ReadAloudPreference } from "./readAloud.ts";
+import { AppIconSetting } from "./appIcon.ts";
 import { EasDeviceHostConfigs, SimlockDeviceHostConfigs, SshDeviceHostConfigs } from "./device.ts";
 import {
   AuthOrchestrationOperateScope,
@@ -578,6 +579,7 @@ export const ClientSettingsSchema = Schema.Struct({
   chatBackgroundBlur: ChatBackgroundBlur.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_CHAT_BACKGROUND_BLUR)),
   ),
+  appIcon: AppIconSetting.pipe(Schema.withDecodingDefault(Effect.succeed("calendar" as const))),
   fontSizeInterface: InterfaceFontSize.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_INTERFACE_FONT_SIZE)),
   ),
