@@ -390,6 +390,7 @@ import type { AssistantCitationRequest } from "./chat/AssistantCitationSource";
 import { useCitedHistory } from "./chat/citationProcedure";
 import { useMessageAnchorStore } from "~/messageAnchorStore";
 import { resolveAnchorColor } from "~/messageAnchors.logic";
+import { MessageAnchorsControl } from "./chat/MessageAnchorsControl";
 import type {
   MessagesTimelineHistoryControls,
   TimelineTurnNavigation,
@@ -2005,7 +2006,6 @@ export default function ChatView(props: ChatViewProps) {
   const requestAnchorJump = (messageId: string) => {
     setTimelineJumpRequest({ messageId, nonce: Date.now() });
   };
-  void requestAnchorJump;
   const displayedTimelineKey = activeThreadKey ?? routeThreadKey;
   const displayedThreadRef = parseScopedThreadKey(displayedTimelineKey);
   const {
@@ -4164,9 +4164,20 @@ export default function ChatView(props: ChatViewProps) {
     keybindings,
     "rightPanel.toggleMaximized",
   );
+  // Only this instance carries the anchors: it renders wherever the cluster is visible,
+  // while threadPanelHeaderControl would duplicate it beside it when the right panel is open.
+  const anchorsControl = activeThreadKey ? (
+    <MessageAnchorsControl
+      threadKey={activeThreadKey}
+      messages={timelineMessages}
+      timestampFormat={timestampFormat}
+      onJump={requestAnchorJump}
+    />
+  ) : null;
   const panelToggleControls = (
     <PanelLayoutControls
       {...panelToggleControlProps}
+      anchorsControl={anchorsControl}
       showThreadPanelControl={!inlineRightPanelOwnsTitleBar}
     />
   );
