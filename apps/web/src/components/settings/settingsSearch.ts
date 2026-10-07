@@ -417,6 +417,12 @@ const SETTINGS_SEARCH_ITEMS = [
     macOnly: true,
   },
   {
+    id: "setting-message-anchor-color",
+    title: "Anchor colour",
+    to: "/settings/appearance",
+    searchTerms: ["anchor color anchored messages minimap marks"],
+  },
+  {
     id: "diff-color-scheme",
     title: msg("Diff colors"),
     to: "/settings/diffs",
