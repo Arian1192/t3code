@@ -6,7 +6,13 @@ import {
   toComposerContextId,
 } from "@t3tools/shared/composerContextReferences";
 
-import { markdownPlainText, resolveTimelineMinimapPreview } from "./timelineMinimapItems";
+import type { MessagesTimelineRow } from "./MessagesTimeline.logic";
+import {
+  deriveTimelineMinimapItems,
+  markdownPlainText,
+  resolveTimelineMinimapPreview,
+} from "./timelineMinimapItems";
+import type { ChatMessage } from "../../types";
 
 describe("resolveTimelineMinimapPreview", () => {
   it("previews a quote, a context chip and a file link in the user's message as their text", () => {
@@ -30,6 +36,7 @@ describe("resolveTimelineMinimapPreview", () => {
     const preview = resolveTimelineMinimapPreview({
       id: "turn-1",
       rowIndex: 0,
+      anchoredRowIndex: null,
       userText: `${quote}\nWhere do ${file} and [math.ts](src/math.ts) cover this **now**?`,
       assistantText: null,
     });
@@ -41,6 +48,7 @@ describe("resolveTimelineMinimapPreview", () => {
     const preview = resolveTimelineMinimapPreview({
       id: "turn-1",
       rowIndex: 0,
+      anchoredRowIndex: null,
       userText: "Deploy takes 2~3 days, review 4~5 days",
       assistantText: null,
     });
@@ -50,6 +58,7 @@ describe("resolveTimelineMinimapPreview", () => {
     const preview = resolveTimelineMinimapPreview({
       id: "turn-1",
       rowIndex: 0,
+      anchoredRowIndex: null,
       userText: "> [!NOTE]  \n> Run the tests first.",
       assistantText: "Done.\n\n> [!warning]\n> The cache is cold.\n\n> [!TIP] Keep this.",
     });
@@ -61,6 +70,7 @@ describe("resolveTimelineMinimapPreview", () => {
     const preview = resolveTimelineMinimapPreview({
       id: "turn-1",
       rowIndex: 0,
+      anchoredRowIndex: null,
       userText: null,
       assistantText: "Press <kbd><kbd>Ctrl</kbd>+<kbd>C</kbd></kbd>, then <b>`vp test`.</b>",
     });
@@ -70,6 +80,7 @@ describe("resolveTimelineMinimapPreview", () => {
     const preview = resolveTimelineMinimapPreview({
       id: "turn-1",
       rowIndex: 0,
+      anchoredRowIndex: null,
       userText:
         'Is <div class="x"> in :codex-file-citation{path="/repo/src/app.ts" line_range_start="12"} or `:codex-file-citation{path="/a.ts"}`?',
       assistantText:
@@ -87,6 +98,7 @@ describe("resolveTimelineMinimapPreview", () => {
     const preview = resolveTimelineMinimapPreview({
       id: "turn-1",
       rowIndex: 0,
+      anchoredRowIndex: null,
       userText: null,
       assistantText: "<mark>**Note**: run</mark> <u>`vp test`.</u> <small>See *docs*.</small>",
     });
@@ -97,6 +109,7 @@ describe("resolveTimelineMinimapPreview", () => {
     const preview = resolveTimelineMinimapPreview({
       id: "turn-1",
       rowIndex: 0,
+      anchoredRowIndex: null,
       userText: null,
       assistantText:
         "<details>\n<summary>Test output (<code>vp test</code>)</summary>\n\nAll 12 tests passed.\n\n</details>",
@@ -108,6 +121,7 @@ describe("resolveTimelineMinimapPreview", () => {
     const preview = resolveTimelineMinimapPreview({
       id: "turn-1",
       rowIndex: 0,
+      anchoredRowIndex: null,
       userText: null,
       assistantText:
         "<dl>\n<dt><code>--force</code>:</dt>\n<dd>Skips the <b>check</b>.</dd>\n</dl>",
@@ -119,6 +133,7 @@ describe("resolveTimelineMinimapPreview", () => {
     const preview = resolveTimelineMinimapPreview({
       id: "turn-1",
       rowIndex: 0,
+      anchoredRowIndex: null,
       userText: null,
       assistantText: "Capacity is 10<sup>6</sup> rows of H<sub>2</sub>O, decay 10<sup>-3</sup>",
     });
@@ -129,6 +144,7 @@ describe("resolveTimelineMinimapPreview", () => {
     const preview = resolveTimelineMinimapPreview({
       id: "turn-1",
       rowIndex: 0,
+      anchoredRowIndex: null,
       userText: null,
       assistantText: "<dl><dt>Term</dt><dd><p>One.</p><p>Two.</p></dd></dl>",
     });
@@ -139,6 +155,7 @@ describe("resolveTimelineMinimapPreview", () => {
     const preview = resolveTimelineMinimapPreview({
       id: "turn-1",
       rowIndex: 0,
+      anchoredRowIndex: null,
       userText: "- [x] Ship it\n- [ ] Tell people",
       assistantText: "- [x] Tests\n\n- [ ] Docs",
     });
@@ -150,10 +167,68 @@ describe("resolveTimelineMinimapPreview", () => {
     const preview = resolveTimelineMinimapPreview({
       id: "turn-1",
       rowIndex: 0,
+      anchoredRowIndex: null,
       userText: null,
       assistantText:
         "[![build](https://x/b.svg)](https://x/ci)[![coverage](https://x/c.svg)](https://x/cov)![](https://x/e.svg)![license](https://x/l.svg)",
     });
     expect(preview?.assistantText).toBe("build coverage license");
+  });
+});
+
+function rows(
+  entries: ReadonlyArray<readonly ["user" | "assistant", string]>,
+): MessagesTimelineRow[] {
+  const messages: ChatMessage[] = entries.map(([role, text], index) => ({
+    id: MessageId.make(`message-${index}`),
+    role,
+    text,
+    streaming: false,
+    runId: null,
+    createdAt: new Date(index * 1000).toISOString(),
+    updatedAt: new Date(index * 1000).toISOString(),
+  }));
+  return messages.map((message) => ({
+    kind: "message",
+    id: message.id,
+    createdAt: message.createdAt,
+    message,
+    durationStart: message.createdAt,
+    showAssistantMeta: false,
+    showAssistantCopyButton: false,
+    assistantCopyStreaming: false,
+  }));
+}
+
+describe("timeline minimap anchors", () => {
+  it("flags nothing without anchors", () => {
+    const items = deriveTimelineMinimapItems(
+      rows([
+        ["user", "a"],
+        ["assistant", "b"],
+      ]),
+    );
+    expect(items.map((item) => item.anchoredRowIndex)).toEqual([null]);
+  });
+
+  it("anchored user message flags its own row", () => {
+    const source = rows([
+      ["user", "a"],
+      ["assistant", "b"],
+      ["user", "c"],
+    ]);
+    const items = deriveTimelineMinimapItems(source, new Set(["message-2"]));
+    expect(items.map((item) => item.anchoredRowIndex)).toEqual([null, 2]);
+  });
+
+  it("anchored assistant message flags its turn and targets its row", () => {
+    const source = rows([
+      ["user", "a"],
+      ["assistant", "b"],
+      ["assistant", "c"],
+      ["user", "d"],
+    ]);
+    const items = deriveTimelineMinimapItems(source, new Set(["message-2"]));
+    expect(items.map((item) => item.anchoredRowIndex)).toEqual([2, null]);
   });
 });
