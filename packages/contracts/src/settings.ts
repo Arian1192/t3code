@@ -580,6 +580,8 @@ export const ClientSettingsSchema = Schema.Struct({
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_CHAT_BACKGROUND_BLUR)),
   ),
   appIcon: AppIconSetting.pipe(Schema.withDecodingDefault(Effect.succeed("calendar" as const))),
+  /** `#rrggbb` for anchored messages; empty means the theme primary colour. */
+  messageAnchorColor: Schema.String.pipe(Schema.withDecodingDefault(Effect.succeed(""))),
   fontSizeInterface: InterfaceFontSize.pipe(
     Schema.withDecodingDefault(Effect.succeed(DEFAULT_INTERFACE_FONT_SIZE)),
   ),
