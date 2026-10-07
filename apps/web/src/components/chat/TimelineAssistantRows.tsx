@@ -35,6 +35,8 @@ import { useV2ItemSupport } from "../../state/v2ItemSupport";
 import { TimelineRowCtx, TimelineRowActivityCtx, type TimelineRow } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, MessageAuthorHeading } from "./TimelineRowParts";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { MessageAnchorButton } from "./MessageAnchorButton";
+import { isMessageAnchorable } from "~/messageAnchors.logic";
 
 export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "message" }> }) {
   const ctx = use(TimelineRowCtx);
@@ -274,12 +276,13 @@ function AssistantMessageMeta({
 }) {
   const ctx = use(TimelineRowCtx);
   const m = useMessages();
+  const anchored = ctx.anchoredIds.has(message.id);
 
   return (
     <div
       className={cn(
         "flex items-center gap-2 text-xs tabular-nums transition-opacity duration-200",
-        alwaysVisible
+        alwaysVisible || anchored
           ? "opacity-100"
           : "opacity-0 pointer-coarse:opacity-100 focus-within:opacity-100 group-hover/assistant:opacity-100 has-[[aria-describedby]]:opacity-100",
         className,
@@ -307,6 +310,13 @@ function AssistantMessageMeta({
           windowsDrivePaths={ctx.windowsDrivePaths}
         />
       )}
+      {!message.streaming && ctx.anchorThreadKey && isMessageAnchorable(message.role) ? (
+        <MessageAnchorButton
+          threadKey={ctx.anchorThreadKey}
+          messageId={message.id}
+          anchored={anchored}
+        />
+      ) : null}
       {!message.streaming && (
         <SharedTooltipTrigger
           render={<p className="text-muted-foreground text-xs tabular-nums" />}

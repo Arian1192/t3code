@@ -10,7 +10,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { T, useGT } from "gt-react";
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
+import { AnchorIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import {
   resolveTimelineMinimapHeightStyle,
@@ -332,6 +332,7 @@ export function TimelineMinimap({
             const top = `${resolveTimelineMinimapTopPercent(index, markCount)}%`;
             const activeDistance =
               activeMarkIndex === null ? null : Math.abs(index - activeMarkIndex);
+            const anchored = markItems.some((markItem) => markItem.anchoredRowIndex !== null);
             return (
               // Compositor-friendly on purpose: in-view state and the hover
               // fisheye animate constantly (every scroll tick and streaming
@@ -340,7 +341,8 @@ export function TimelineMinimap({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "pointer-events-none absolute left-0 h-0.5 w-6 origin-left -translate-y-1/2 rounded-full transition-transform duration-150 after:absolute after:inset-0 after:rounded-full after:bg-foreground/55 after:opacity-0 after:transition-opacity after:duration-150 data-[in-view=true]:after:opacity-100",
+                  "pointer-events-none absolute left-0 w-6 origin-left -translate-y-1/2 rounded-full transition-transform duration-150 after:absolute after:inset-0 after:rounded-full after:bg-foreground/55 after:opacity-0 after:transition-opacity after:duration-150 data-[in-view=true]:after:opacity-100",
+                  anchored ? "h-1" : "h-0.5",
                   activeDistance === 0 ? "bg-muted-foreground/60" : "bg-muted-foreground/25",
                   activeDistance === 0
                     ? "scale-x-100"
@@ -363,7 +365,14 @@ export function TimelineMinimap({
                   };
                 }}
                 style={{ top }}
-              />
+              >
+                {anchored ? (
+                  <span
+                    className="absolute inset-0 rounded-full"
+                    style={{ backgroundColor: "var(--anchor-color)" }}
+                  />
+                ) : null}
+              </span>
             );
           })}
           {activeItem ? (
@@ -375,9 +384,14 @@ export function TimelineMinimap({
               <span className="dropdown-glass block rounded-xl p-3 text-left text-popover-foreground shadow-xl shadow-black/25">
                 <span
                   dir="auto"
-                  className="block max-w-full truncate text-sm font-medium leading-5"
+                  className="flex max-w-full items-center gap-1.5 text-sm font-medium leading-5"
                 >
-                  {activeItem.userText ?? <T>User message</T>}
+                  {activeItem.anchoredRowIndex !== null ? (
+                    <AnchorIcon className="size-3 shrink-0" style={{ color: "var(--anchor-color)" }} />
+                  ) : null}
+                  <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
+                    {activeItem.userText ?? <T>User message</T>}
+                  </span>
                 </span>
                 {activeItem.assistantText ? (
                   <span

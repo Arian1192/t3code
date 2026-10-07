@@ -60,6 +60,10 @@ export interface TimelineRowSharedState {
   routeThreadKey: string;
   threadRef: ScopedThreadRef | null;
   readAloudEnabled: boolean;
+  /** Scoped key for the message-anchor store; null when the thread ref is unknown. */
+  anchorThreadKey: string | null;
+  anchoredIds: ReadonlySet<string>;
+  highlightedMessageId: string | null;
   markdownCwd: string | undefined;
   resolvedTheme: "light" | "dark";
   workspaceRoot: string | undefined;

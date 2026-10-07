@@ -72,6 +72,8 @@ import {
 } from "./SnapShotAttachmentDetails";
 import { GuestMessageName, guestBubbleClassName } from "./guestMessageStyle";
 import { MessageCopyButton } from "./MessageCopyButton";
+import { MessageAnchorButton } from "./MessageAnchorButton";
+import { isMessageAnchorable } from "~/messageAnchors.logic";
 import { promptLinkFor } from "../promptLinks/copyPromptLink";
 import { PierreEntryIcon } from "./PierreEntryIcon";
 import { formatBytes } from "../../lib/formatBytes";
@@ -671,6 +673,7 @@ function UserTimelineRow({
   const ctx = use(TimelineRowCtx);
   const gt = useGT();
   const m = useMessages();
+  const anchored = ctx.anchoredIds.has(row.message.id);
   const { onImageExpand, onFileOpen } = ctx;
   const coarsePointer = useMediaQuery({ pointer: "coarse" });
   const sender = messageSenderReference(row.message);
@@ -1128,6 +1131,13 @@ function UserTimelineRow({
             variant="ghost"
           />
         )}
+        {ctx.anchorThreadKey && isMessageAnchorable(row.message.role) ? (
+          <MessageAnchorButton
+            threadKey={ctx.anchorThreadKey}
+            messageId={row.message.id}
+            anchored={anchored}
+          />
+        ) : null}
       </div>
     </div>
   );
@@ -1139,6 +1149,7 @@ function UserTimelineRow({
           note ? "max-w-full shrink-0" : "w-full max-w-[80%] pe-1",
           floatActions && "@min-[37rem]:hidden",
           ACTIONS_REVEAL_CLASS_NAME,
+          anchored && "opacity-100",
         )}
       >
         {messageActions}
@@ -1376,6 +1387,7 @@ function UserTimelineRow({
             className={cn(
               "absolute end-full top-1/2 me-2 hidden w-max max-w-[calc(20cqw-0.5rem)] -translate-y-1/2 @min-[37rem]:flex",
               ACTIONS_REVEAL_CLASS_NAME,
+              anchored && "opacity-100",
             )}
           >
             {messageActions}

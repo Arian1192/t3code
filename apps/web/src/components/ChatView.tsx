@@ -388,6 +388,8 @@ import {
 } from "./chat/ChatOverlayHosts";
 import type { AssistantCitationRequest } from "./chat/AssistantCitationSource";
 import { useCitedHistory } from "./chat/citationProcedure";
+import { useMessageAnchorStore } from "~/messageAnchorStore";
+import { resolveAnchorColor } from "~/messageAnchors.logic";
 import type {
   MessagesTimelineHistoryControls,
   TimelineTurnNavigation,
@@ -1977,6 +1979,33 @@ export default function ChatView(props: ChatViewProps) {
   const timelineMessages = timelineEntries.flatMap((entry) =>
     entry.kind === "message" ? [entry.message] : [],
   );
+  // Anchors are only trusted against the complete history: a partial page would
+  // look like deleted messages and drop their anchors.
+  const anchorHistoryComplete =
+    isServerThread &&
+    threadStatus === "live" &&
+    !serverThreadHistory.hasMoreHistory &&
+    !serverThreadHistory.loading &&
+    timelineMessages.length > 0;
+  useEffect(() => {
+    if (!anchorHistoryComplete || activeThreadKey === null) return;
+    useMessageAnchorStore
+      .getState()
+      .pruneThread(activeThreadKey, new Set(timelineMessages.map((message) => message.id)));
+  }, [activeThreadKey, anchorHistoryComplete, timelineMessages]);
+  const messageAnchorColor = useClientSettings((settings) => settings.messageAnchorColor);
+  const anchorColorStyle = {
+    "--anchor-color": resolveAnchorColor(messageAnchorColor),
+  } as CSSProperties;
+  const [timelineJumpRequest, setTimelineJumpRequest] = useState<{
+    messageId: string;
+    nonce: number;
+  } | null>(null);
+  // Consumed by the header anchors control.
+  const requestAnchorJump = (messageId: string) => {
+    setTimelineJumpRequest({ messageId, nonce: Date.now() });
+  };
+  void requestAnchorJump;
   const displayedTimelineKey = activeThreadKey ?? routeThreadKey;
   const displayedThreadRef = parseScopedThreadKey(displayedTimelineKey);
   const {
@@ -4174,6 +4203,7 @@ export default function ChatView(props: ChatViewProps) {
     <div
       ref={setWorkspaceLayoutElement}
       className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background"
+      style={anchorColorStyle}
     >
       {embedded ? null : (
         <DeviceSetupDialogHost threadKey={activeThreadKey} threadRef={activeThreadRef} />
@@ -4406,6 +4436,7 @@ export default function ChatView(props: ChatViewProps) {
                   onIsAtEndChange={onIsAtEndChangeStable}
                   onViewportAttach={attachTimelineViewport}
                   onFooterGrow={onTimelineFooterGrowStable}
+                  jumpRequest={timelineJumpRequest}
                   hideEmptyPlaceholder={isDraftHeroState || threadDetailLoading}
                   emptyPlaceholderInset={composerReservedHeight}
                   topFadeEnabled={!hasTimelineTopBanner}
