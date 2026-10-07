@@ -4168,6 +4168,7 @@ export default function ChatView(props: ChatViewProps) {
   // while threadPanelHeaderControl would duplicate it beside it when the right panel is open.
   const anchorsControl = activeThreadKey ? (
     <MessageAnchorsControl
+      key={activeThreadKey}
       threadKey={activeThreadKey}
       messages={timelineMessages}
       timestampFormat={timestampFormat}
