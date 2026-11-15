@@ -875,24 +875,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
     if (anchor.label) anchorLabels.set(anchor.messageId, anchor.label);
   }
   const minimapItems = deriveTimelineMinimapItems(rows, anchoredIds, anchorLabels);
-  const scrollToMessage = (messageId: string) => {
-    const index = rows.findIndex((row) => row.kind === "message" && row.message.id === messageId);
-    if (index < 0) return;
-    navigateTimeline();
-    void listRef.current?.scrollToIndex({
-      index,
-      animated: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-      viewOffset: 24,
-    });
-    setHighlightedMessageId(messageId);
-  };
-  // Only a new nonce jumps; later row updates must not re-scroll.
-  const handledJumpNonceRef = useRef<number | null>(null);
-  useEffect(() => {
-    if (!jumpRequest || handledJumpNonceRef.current === jumpRequest.nonce) return;
-    handledJumpNonceRef.current = jumpRequest.nonce;
-    scrollToMessage(jumpRequest.messageId);
-  }, [jumpRequest, scrollToMessage]);
   useEffect(() => {
     if (highlightedMessageId === null) return;
     const timer = setTimeout(() => setHighlightedMessageId(null), 1000);
@@ -926,6 +908,24 @@ const ConversationTimeline = memo(function ConversationTimeline({
   // release follow where nothing listens.
   const [attachedViewport, setAttachedViewport] = useState<TimelineViewport | null>(null);
   const navigateTimeline = () => viewportRef.current?.navigate({ releasesFollow: true });
+  const scrollToMessage = (messageId: string) => {
+    const index = rows.findIndex((row) => row.kind === "message" && row.message.id === messageId);
+    if (index < 0) return;
+    navigateTimeline();
+    void listRef.current?.scrollToIndex({
+      index,
+      animated: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      viewOffset: 24,
+    });
+    setHighlightedMessageId(messageId);
+  };
+  // Only a new nonce jumps; later row updates must not re-scroll.
+  const handledJumpNonceRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!jumpRequest || handledJumpNonceRef.current === jumpRequest.nonce) return;
+    handledJumpNonceRef.current = jumpRequest.nonce;
+    scrollToMessage(jumpRequest.messageId);
+  }, [jumpRequest, scrollToMessage]);
   const restoreReady = restoringThreadPosition && rows.length > 0;
   const reportLeftEnd = useStableCallback(() => onIsAtEndChange(false));
   const [heldOpeningTarget, setHeldOpeningTarget] = useState<{

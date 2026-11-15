@@ -97,7 +97,10 @@ export const make = Effect.gen(function* () {
         Effect.forkScoped,
       );
     }),
-    apply: (setting) => Ref.set(settingRef, setting).pipe(Effect.andThen(refresh)),
+    apply: Effect.fn("ForkAppIcon.apply")(function* (setting) {
+      yield* Ref.set(settingRef, setting);
+      yield* refresh;
+    }),
   });
 });
 

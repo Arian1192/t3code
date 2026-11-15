@@ -1,7 +1,10 @@
-import type { ComponentProps } from "react";
+import { createContext, use, type ComponentProps } from "react";
 
 import { cn } from "~/lib/utils";
 import { ComposerBackgroundLayer } from "./ComposerBackgroundLayer";
+
+// With a context row the card paints its own glass, so the background moves into the card with it.
+const ShellContextRowCtx = createContext(false);
 
 function Shell({
   contextRow = false,
@@ -29,11 +32,8 @@ function Shell({
       )}
       {...props}
     >
-      {/* Sits behind the glass layer and stops above the context strip like the glass does. */}
-      <ComposerBackgroundLayer
-        className={contextStrip ? "bottom-(--chat-composer-context-extension)" : undefined}
-      />
-      {children}
+      {contextRow ? null : <ComposerBackgroundLayer />}
+      <ShellContextRowCtx value={contextRow}>{children}</ShellContextRowCtx>
     </div>
   );
 }
@@ -41,7 +41,8 @@ function Shell({
 const outlineClasses =
   "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:border after:border-(--chat-composer-contrast-outline) dark:after:inset-shadow-2xs dark:after:inset-shadow-(color:--chat-composer-highlight)";
 
-function Host({ className, ...props }: ComponentProps<"div">) {
+function Host({ className, children, ...props }: ComponentProps<"div">) {
+  const contextRow = use(ShellContextRowCtx);
   return (
     <div
       data-slot="composer-host"
@@ -53,7 +54,11 @@ function Host({ className, ...props }: ComponentProps<"div">) {
         className,
       )}
       {...props}
-    />
+    >
+      {/* Below the card's own -z-1 glass. */}
+      {contextRow ? <ComposerBackgroundLayer className="-z-2" /> : null}
+      {children}
+    </div>
   );
 }
 

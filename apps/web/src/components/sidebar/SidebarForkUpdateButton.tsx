@@ -6,7 +6,8 @@ import {
   settlePromise,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts";
+import { DEFAULT_SERVER_SETTINGS, type ScopedThreadRef } from "@t3tools/contracts";
+import { findProjectByPath } from "@t3tools/client-runtime/state/projects";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -15,13 +16,14 @@ import { useOpenLink } from "../../browser/useOpenLink";
 import { useComposerDraftStore } from "../../composerDraftStore";
 import { isElectron } from "../../env";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
-import { findProjectByPath } from "../../lib/projectPaths";
 import { cn, newMessageId, newThreadId } from "../../lib/utils";
 import { environmentServerConfigsAtom } from "../../state/server";
 import { useProjects } from "../../state/entities";
-import { threadEnvironment } from "../../state/threads";
+import { environmentThreadShells, threadEnvironment } from "../../state/threads";
+import { waitForAtomValue } from "../../state/waitForAtomValue";
+import { appAtomRegistry } from "../../rpc/atomRegistry";
+import { threadHasStarted } from "../../lib/chatThreadActions";
 import { useAtomCommand } from "../../state/use-atom-command";
-import { waitForStartedServerThread } from "../ChatView.logic";
 import { resolveThreadRouteRef } from "../../threadRoutes";
 import { formatRelativeTimeLabel } from "../../timestampFormat";
 import { Button } from "../ui/button";
@@ -58,6 +60,17 @@ type CommitsState =
 
 // Fork-only replacement for the official desktop updater button: reports how
 // many upstream commits this build is missing and starts an agent-reviewed update.
+
+// Upstream dropped its copy of this wait along with plan mode.
+function waitForStartedServerThread(threadRef: ScopedThreadRef): Promise<boolean> {
+  return waitForAtomValue({
+    registry: appAtomRegistry,
+    atom: environmentThreadShells.threadShellAtom(threadRef),
+    predicate: threadHasStarted,
+    timeoutMs: 1_000,
+  });
+}
+
 export function SidebarForkUpdateButton() {
   const baseSha = import.meta.env.FORK_UPSTREAM_BASE_SHA;
   const repoRoot = import.meta.env.FORK_REPO_ROOT;

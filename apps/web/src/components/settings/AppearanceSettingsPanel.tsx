@@ -531,7 +531,6 @@ export function AppearanceSettingsPanel() {
               displayName="anchors"
               layout="inline"
               value={settings.messageAnchorColor}
-              commitDelayMs={120}
               onCommit={(value) => updateSettings({ messageAnchorColor: value })}
             />
           }

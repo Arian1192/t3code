@@ -509,9 +509,7 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.chatBackgroundBlur !== DEFAULT_UNIFIED_SETTINGS.chatBackgroundBlur
       ? ["Chat background blur"]
       : []),
-    ...(settings.appIcon !== DEFAULT_UNIFIED_SETTINGS.appIcon
-      ? ["App icon"]
-      : []),
+    ...(settings.appIcon !== DEFAULT_UNIFIED_SETTINGS.appIcon ? ["App icon"] : []),
     ...(settings.messageAnchorColor !== DEFAULT_UNIFIED_SETTINGS.messageAnchorColor
       ? ["Anchor colour"]
       : []),

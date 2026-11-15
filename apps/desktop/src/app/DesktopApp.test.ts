@@ -47,6 +47,7 @@ import * as ElectronDialog from "../electron/ElectronDialog.ts";
 import * as ElectronProtocol from "../electron/ElectronProtocol.ts";
 import * as ElectronSafeStorage from "../electron/ElectronSafeStorage.ts";
 import * as PreviewPasskeys from "../preview/Passkeys.ts";
+import * as ForkAppIcon from "./ForkAppIcon.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopShellEnvironment from "../shell/DesktopShellEnvironment.ts";
 import * as DesktopSnapShot from "../snapShot/DesktopSnapShot.ts";
@@ -152,6 +153,10 @@ const runStubbedDesktop = (stub: StubbedDesktop) =>
         Effect.provideService(PreviewPasskeys.PreviewPasskeys, {
           configure: Effect.void,
         } as PreviewPasskeys.PreviewPasskeys["Service"]),
+        Effect.provideService(ForkAppIcon.ForkAppIcon, {
+          configure: Effect.void,
+          apply: () => Effect.void,
+        }),
         Effect.provideService(DesktopApplicationMenu.DesktopApplicationMenu, {
           configure: stub.record("menu"),
         }),
