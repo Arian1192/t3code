@@ -39,6 +39,8 @@ describe("resolveTimelineMinimapPreview", () => {
       anchoredRowIndex: null,
       userText: `${quote}\nWhere do ${file} and [math.ts](src/math.ts) cover this **now**?`,
       assistantText: null,
+      anchoredRowIndex: null,
+      anchorLabel: null,
     });
     expect(preview?.userText).toBe(
       "Array[int](0) misses on a cold start. Comment: why *twice*? Where do __init__.py and math.ts cover this now?",

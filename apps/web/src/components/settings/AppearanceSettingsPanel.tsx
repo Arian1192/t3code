@@ -363,7 +363,7 @@ export function AppearanceSettingsPanel() {
           resetAction={
             settings.chatBackgroundUrl !== DEFAULT_UNIFIED_SETTINGS.chatBackgroundUrl ? (
               <SettingResetButton
-                label="chat background"
+                ariaLabel={gt("Reset chat background to default")}
                 onClick={() =>
                   updateSettings({ chatBackgroundUrl: DEFAULT_UNIFIED_SETTINGS.chatBackgroundUrl })
                 }
@@ -389,7 +389,7 @@ export function AppearanceSettingsPanel() {
           resetAction={
             settings.chatBackgroundDim !== DEFAULT_UNIFIED_SETTINGS.chatBackgroundDim ? (
               <SettingResetButton
-                label="chat background dim"
+                ariaLabel={gt("Reset chat background dim to default")}
                 onClick={() =>
                   updateSettings({ chatBackgroundDim: DEFAULT_UNIFIED_SETTINGS.chatBackgroundDim })
                 }
@@ -435,7 +435,7 @@ export function AppearanceSettingsPanel() {
           resetAction={
             settings.chatBackgroundBlur !== DEFAULT_UNIFIED_SETTINGS.chatBackgroundBlur ? (
               <SettingResetButton
-                label="chat background blur"
+                ariaLabel={gt("Reset chat background blur to default")}
                 onClick={() =>
                   updateSettings({
                     chatBackgroundBlur: DEFAULT_UNIFIED_SETTINGS.chatBackgroundBlur,
@@ -484,7 +484,7 @@ export function AppearanceSettingsPanel() {
             resetAction={
               settings.appIcon !== DEFAULT_UNIFIED_SETTINGS.appIcon ? (
                 <SettingResetButton
-                  label="app icon"
+                  ariaLabel={gt("Reset app icon to default")}
                   onClick={() => updateSettings({ appIcon: DEFAULT_UNIFIED_SETTINGS.appIcon })}
                 />
               ) : null
@@ -517,7 +517,7 @@ export function AppearanceSettingsPanel() {
           resetAction={
             settings.messageAnchorColor !== DEFAULT_UNIFIED_SETTINGS.messageAnchorColor ? (
               <SettingResetButton
-                label="anchor colour"
+                ariaLabel={gt("Reset anchor colour to default")}
                 onClick={() =>
                   updateSettings({
                     messageAnchorColor: DEFAULT_UNIFIED_SETTINGS.messageAnchorColor,
