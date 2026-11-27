@@ -37,6 +37,7 @@ describe("resolveTimelineMinimapPreview", () => {
       id: "turn-1",
       rowIndex: 0,
       anchoredRowIndex: null,
+      anchorLabel: null,
       userText: `${quote}\nWhere do ${file} and [math.ts](src/math.ts) cover this **now**?`,
       assistantText: null,
       anchoredRowIndex: null,
@@ -51,6 +52,7 @@ describe("resolveTimelineMinimapPreview", () => {
       id: "turn-1",
       rowIndex: 0,
       anchoredRowIndex: null,
+      anchorLabel: null,
       userText: "Deploy takes 2~3 days, review 4~5 days",
       assistantText: null,
     });
@@ -61,6 +63,7 @@ describe("resolveTimelineMinimapPreview", () => {
       id: "turn-1",
       rowIndex: 0,
       anchoredRowIndex: null,
+      anchorLabel: null,
       userText: "> [!NOTE]  \n> Run the tests first.",
       assistantText: "Done.\n\n> [!warning]\n> The cache is cold.\n\n> [!TIP] Keep this.",
     });
@@ -73,6 +76,7 @@ describe("resolveTimelineMinimapPreview", () => {
       id: "turn-1",
       rowIndex: 0,
       anchoredRowIndex: null,
+      anchorLabel: null,
       userText: null,
       assistantText: "Press <kbd><kbd>Ctrl</kbd>+<kbd>C</kbd></kbd>, then <b>`vp test`.</b>",
     });
@@ -83,6 +87,7 @@ describe("resolveTimelineMinimapPreview", () => {
       id: "turn-1",
       rowIndex: 0,
       anchoredRowIndex: null,
+      anchorLabel: null,
       userText:
         'Is <div class="x"> in :codex-file-citation{path="/repo/src/app.ts" line_range_start="12"} or `:codex-file-citation{path="/a.ts"}`?',
       assistantText:
@@ -101,6 +106,7 @@ describe("resolveTimelineMinimapPreview", () => {
       id: "turn-1",
       rowIndex: 0,
       anchoredRowIndex: null,
+      anchorLabel: null,
       userText: null,
       assistantText: "<mark>**Note**: run</mark> <u>`vp test`.</u> <small>See *docs*.</small>",
     });
@@ -112,6 +118,7 @@ describe("resolveTimelineMinimapPreview", () => {
       id: "turn-1",
       rowIndex: 0,
       anchoredRowIndex: null,
+      anchorLabel: null,
       userText: null,
       assistantText:
         "<details>\n<summary>Test output (<code>vp test</code>)</summary>\n\nAll 12 tests passed.\n\n</details>",
@@ -124,6 +131,7 @@ describe("resolveTimelineMinimapPreview", () => {
       id: "turn-1",
       rowIndex: 0,
       anchoredRowIndex: null,
+      anchorLabel: null,
       userText: null,
       assistantText:
         "<dl>\n<dt><code>--force</code>:</dt>\n<dd>Skips the <b>check</b>.</dd>\n</dl>",
@@ -136,6 +144,7 @@ describe("resolveTimelineMinimapPreview", () => {
       id: "turn-1",
       rowIndex: 0,
       anchoredRowIndex: null,
+      anchorLabel: null,
       userText: null,
       assistantText: "Capacity is 10<sup>6</sup> rows of H<sub>2</sub>O, decay 10<sup>-3</sup>",
     });
@@ -147,6 +156,7 @@ describe("resolveTimelineMinimapPreview", () => {
       id: "turn-1",
       rowIndex: 0,
       anchoredRowIndex: null,
+      anchorLabel: null,
       userText: null,
       assistantText: "<dl><dt>Term</dt><dd><p>One.</p><p>Two.</p></dd></dl>",
     });
@@ -158,6 +168,7 @@ describe("resolveTimelineMinimapPreview", () => {
       id: "turn-1",
       rowIndex: 0,
       anchoredRowIndex: null,
+      anchorLabel: null,
       userText: "- [x] Ship it\n- [ ] Tell people",
       assistantText: "- [x] Tests\n\n- [ ] Docs",
     });
@@ -170,6 +181,7 @@ describe("resolveTimelineMinimapPreview", () => {
       id: "turn-1",
       rowIndex: 0,
       anchoredRowIndex: null,
+      anchorLabel: null,
       userText: null,
       assistantText:
         "[![build](https://x/b.svg)](https://x/ci)[![coverage](https://x/c.svg)](https://x/cov)![](https://x/e.svg)![license](https://x/l.svg)",
