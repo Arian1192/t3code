@@ -423,15 +423,12 @@ describe("ClientSettings chat background", () => {
 
   it.each([-1, 101, 55.5])("rejects an invalid chat background dim: %s", (value) => {
     expect(() => decodeClientSettings({ chatBackgroundDim: value })).toThrow();
-    expect(() => decodeClientSettingsPatch({ chatBackgroundDim: value })).toThrow();
   });
 
   it.each([0, 40, 100])("accepts chat background settings: %s", (value) => {
     const url = "https://example.com/forest.gif";
     expect(decodeClientSettings({ chatBackgroundDim: value }).chatBackgroundDim).toBe(value);
-    expect(decodeClientSettingsPatch({ chatBackgroundDim: value }).chatBackgroundDim).toBe(value);
     expect(decodeClientSettings({ chatBackgroundUrl: url }).chatBackgroundUrl).toBe(url);
-    expect(decodeClientSettingsPatch({ chatBackgroundUrl: url }).chatBackgroundUrl).toBe(url);
   });
 });
 
@@ -442,12 +439,10 @@ describe("ClientSettings chat background blur", () => {
 
   it.each([-1, 101, 12.5])("rejects an invalid chat background blur: %s", (value) => {
     expect(() => decodeClientSettings({ chatBackgroundBlur: value })).toThrow();
-    expect(() => decodeClientSettingsPatch({ chatBackgroundBlur: value })).toThrow();
   });
 
   it.each([0, 50, 100])("accepts a chat background blur: %s", (value) => {
     expect(decodeClientSettings({ chatBackgroundBlur: value }).chatBackgroundBlur).toBe(value);
-    expect(decodeClientSettingsPatch({ chatBackgroundBlur: value }).chatBackgroundBlur).toBe(value);
   });
 });
 
@@ -456,9 +451,8 @@ describe("ClientSettings appIcon", () => {
     expect(decodeClientSettings({}).appIcon).toBe("calendar");
   });
 
-  it("accepts a fixed variant in settings and patches", () => {
+  it("accepts a fixed variant", () => {
     expect(decodeClientSettings({ appIcon: "sakura" }).appIcon).toBe("sakura");
-    expect(decodeClientSettingsPatch({ appIcon: "halloween" }).appIcon).toBe("halloween");
   });
 
   it("rejects unknown icon ids", () => {

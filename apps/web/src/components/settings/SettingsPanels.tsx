@@ -498,7 +498,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       : []),
     ...(settings.glassOpacity !== DEFAULT_UNIFIED_SETTINGS.glassOpacity ? [gt`Glass opacity`] : []),
     ...(settings.composerBackgroundUrl !== DEFAULT_UNIFIED_SETTINGS.composerBackgroundUrl
-      ? [gt("Composer background")]
+      ? [gt`Composer background`]
       : []),
     ...(settings.chatBackgroundUrl !== DEFAULT_UNIFIED_SETTINGS.chatBackgroundUrl
       ? ["Chat background"]

@@ -2937,6 +2937,8 @@ it("keeps the selected minimap turn on assistive activation without pointer coor
     rowIndex: index,
     userText: `Prompt ${index + 1}`,
     assistantText: null,
+    anchoredRowIndex: null,
+    anchorLabel: null,
   }));
   const ref = createRef<{
     setCurrentIndex(index: number | null): void;
@@ -2984,6 +2986,8 @@ it("restores timeline minimap interactivity after mouse release in a thread pop-
     rowIndex: index,
     userText: `Prompt ${index + 1}`,
     assistantText: `Reply ${index + 1}`,
+    anchoredRowIndex: null,
+    anchorLabel: null,
   }));
   await using _screen = await render(
     createPortal(

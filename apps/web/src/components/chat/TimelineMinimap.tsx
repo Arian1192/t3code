@@ -387,7 +387,10 @@ export function TimelineMinimap({
                   className="flex max-w-full items-center gap-1.5 text-sm font-medium leading-5"
                 >
                   {activeItem.anchoredRowIndex !== null ? (
-                    <AnchorIcon className="size-3 shrink-0" style={{ color: "var(--anchor-color)" }} />
+                    <AnchorIcon
+                      className="size-3 shrink-0"
+                      style={{ color: "var(--anchor-color)" }}
+                    />
                   ) : null}
                   <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
                     {activeItem.anchorLabel ?? activeItem.userText ?? <T>User message</T>}

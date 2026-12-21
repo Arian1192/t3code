@@ -1,4 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
+import { useMessages } from "gt-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
   type AtomCommandResult,
@@ -25,7 +27,6 @@ import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { threadHasStarted } from "../../lib/chatThreadActions";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { resolveThreadRouteRef } from "../../threadRoutes";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
 import { Button } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { stackedThreadToast, toastManager } from "../ui/toast";
@@ -86,6 +87,7 @@ function SidebarForkUpdateControl({
   readonly baseSha: string;
   readonly repoRoot: string;
 }) {
+  const m = useMessages();
   const [state, setState] = useState<ForkUpdateCheckState>({ kind: "unknown" });
   const [isStarting, setIsStarting] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
@@ -350,7 +352,7 @@ function SidebarForkUpdateControl({
                           <span className="truncate text-xs">{commit.title}</span>
                           <span className="truncate text-2xs text-muted-foreground">
                             {commit.author}
-                            {commit.date ? ` · ${formatRelativeTimeLabel(commit.date)}` : ""}
+                            {commit.date ? ` · ${formatRelativeTimeLabel(commit.date, m)}` : ""}
                           </span>
                         </span>
                       </button>
