@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { msg, useGT, useMessages, type Msg } from "gt-react";
-import { APP_ICON_VARIANTS, type AppIconSetting } from "@t3tools/contracts";
+import { APP_ICON_VARIANTS, type AppIconSetting } from "@t3tools/contracts/appIcon";
 import {
   DEFAULT_ENVIRONMENT_IDENTIFICATION_MODE,
   DEFAULT_UNIFIED_SETTINGS,

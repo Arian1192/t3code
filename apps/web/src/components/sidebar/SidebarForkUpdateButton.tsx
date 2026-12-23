@@ -8,7 +8,8 @@ import {
   settlePromise,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import { DEFAULT_SERVER_SETTINGS, type ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import { findProjectByPath } from "@t3tools/client-runtime/state/projects";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { useNavigate, useParams } from "@tanstack/react-router";
@@ -96,7 +97,6 @@ function SidebarForkUpdateControl({
   const projects = useProjects();
   const serverConfigs = useAtomValue(environmentServerConfigsAtom);
   const navigate = useNavigate();
-  const createThread = useAtomCommand(threadEnvironment.create, { reportFailure: false });
   const deleteThread = useAtomCommand(threadEnvironment.delete, { reportFailure: false });
   const startThreadTurn = useAtomCommand(threadEnvironment.startTurn, { reportFailure: false });
 
@@ -192,43 +192,37 @@ function SidebarForkUpdateControl({
     const createdAt = new Date().toISOString();
     const runtimeMode = projectSettings.defaultRuntimeMode;
 
-    const createResult = await createThread({
+    const startResult = await startThreadTurn({
       environmentId,
       input: {
         threadId,
-        projectId: project.id,
-        title: FORK_UPDATE_THREAD_TITLE,
+        message: {
+          messageId: newMessageId(),
+          role: "user",
+          text: FORK_UPDATE_PROMPT,
+          attachments: [],
+        },
         modelSelection,
+        titleSeed: FORK_UPDATE_THREAD_TITLE,
         runtimeMode,
         interactionMode: "default",
-        branch: null,
-        worktreePath: null,
+        bootstrap: {
+          createThread: {
+            projectId: project.id,
+            title: FORK_UPDATE_THREAD_TITLE,
+            modelSelection,
+            runtimeMode,
+            interactionMode: "default",
+            branch: null,
+            worktreePath: null,
+            createdAt,
+          },
+        },
         createdAt,
       },
     });
     let failure: AtomCommandResult<unknown, unknown> | null =
-      createResult._tag === "Failure" ? createResult : null;
-
-    if (failure === null) {
-      const startResult = await startThreadTurn({
-        environmentId,
-        input: {
-          threadId,
-          message: {
-            messageId: newMessageId(),
-            role: "user",
-            text: FORK_UPDATE_PROMPT,
-            attachments: [],
-          },
-          modelSelection,
-          titleSeed: FORK_UPDATE_THREAD_TITLE,
-          runtimeMode,
-          interactionMode: "default",
-          createdAt,
-        },
-      });
-      failure = startResult._tag === "Failure" ? startResult : null;
-    }
+      startResult._tag === "Failure" ? startResult : null;
     if (failure === null) {
       const startedResult = await settlePromise(() =>
         waitForStartedServerThread(scopeThreadRef(environmentId, threadId)),
@@ -254,7 +248,7 @@ function SidebarForkUpdateControl({
         error instanceof Error ? error.message : "An error occurred while creating the thread.",
       );
     }
-  }, [createThread, deleteThread, navigate, projects, repoRoot, serverConfigs, startThreadTurn]);
+  }, [deleteThread, navigate, projects, repoRoot, serverConfigs, startThreadTurn]);
 
   const { tooltip, count, highlighted, action } = resolveForkUpdatePresentation(state);
   const disabled = action === "none" || isStarting;
